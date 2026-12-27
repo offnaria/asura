@@ -1,0 +1,15 @@
+Gate-delay estimate: Yosys 0.72 + ABC, ASAP7 predictive 7 nm library (regular-Vt, typical corner), no wires, no tuning.
+
+unit                                    longest path    area (um2)
+decoder (one of eight)                      0.44 ns           74
+integer ALU                                 0.68 ns          511
+multiplier (longest stage)                  1.16 ns        2,439
+divider (4 quotient bits per cycle)         1.36 ns          619
+fetch: find instructions in one window      1.76 ns          386
+integer issue queue (32 entries, 2 ports)   1.73 ns        7,352
+floating point: compare, convert            1.72 ns          470
+floating point: multiply-add (longest)      2.45 ns        2,144
+
+Not measured: rename and the load/store unit (too large for the tool in the memory available), the front end as a whole,
+SRAM access times and all wires. 2.45 ns alone would mean 400 MHz, so the design as written is a model of what can be
+done per clock, not a circuit ready for a fast clock.

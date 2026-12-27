@@ -1,0 +1,20 @@
+emb_aha-mont64       ok  cycles   501304  IPC  4.26  score/MHz  7.98  br-mpki   0.23  L1D-mpki   0.00  mo-replays/ki  0.00  lost FE     24 BE    866 /ki
+emb_crc32            ok  cycles  1055509  IPC  3.63  score/MHz  3.80  br-mpki   0.05  L1D-mpki   0.01  mo-replays/ki  0.00  lost FE     13 BE   1192 /ki
+emb_depthconv        ok  cycles   421483  IPC  7.19  score/MHz  9.12  br-mpki   0.56  L1D-mpki   0.00  mo-replays/ki  0.00  lost FE     39 BE     32 /ki
+emb_edn              ok  cycles   466937  IPC  6.79  score/MHz  8.58  br-mpki   0.13  L1D-mpki   0.00  mo-replays/ki  0.00  lost FE     23 BE    163 /ki
+emb_huffbench        ok  cycles   479586  IPC  4.59  score/MHz  8.33  br-mpki   5.23  L1D-mpki   0.01  mo-replays/ki  0.00  lost FE    531 BE    157 /ki
+emb_matmult-int      ok  cycles   380918  IPC  7.09  score/MHz 10.53  br-mpki   0.32  L1D-mpki   0.04  mo-replays/ki  0.00  lost FE     23 BE    111 /ki
+emb_md5sum           ok  cycles   592477  IPC  4.14  score/MHz  6.63  br-mpki   0.14  L1D-mpki   0.00  mo-replays/ki  0.00  lost FE    284 BE    512 /ki
+emb_nettle-aes       ok  cycles   601100  IPC  6.32  score/MHz  6.58  br-mpki   0.06  L1D-mpki   0.05  mo-replays/ki  0.00  lost FE     21 BE    263 /ki
+emb_nettle-sha256    ok  cycles   512227  IPC  6.43  score/MHz  7.81  br-mpki   0.03  L1D-mpki   0.00  mo-replays/ki  0.00  lost FE     33 BE    242 /ki
+emb_nsichneu         ok  cycles   409515  IPC  5.86  score/MHz 10.51  br-mpki   0.08  L1D-mpki   0.00  mo-replays/ki  0.00  lost FE    386 BE     86 /ki
+emb_picojpeg         ok  cycles   552198  IPC  5.21  score/MHz  7.09  br-mpki   1.64  L1D-mpki   0.00  mo-replays/ki  0.01  lost FE    294 BE    167 /ki
+emb_qrduino          ok  cycles   759211  IPC  3.75  score/MHz  5.17  br-mpki  10.62  L1D-mpki   0.01  mo-replays/ki  0.00  lost FE    530 BE     96 /ki
+emb_sglib-combined   ok  cycles   626130  IPC  3.88  score/MHz  6.60  br-mpki   4.57  L1D-mpki   0.01  mo-replays/ki  0.08  lost FE    515 BE    344 /ki
+emb_slre             ok  cycles   361482  IPC  7.08  score/MHz 11.05  br-mpki   0.71  L1D-mpki   0.00  mo-replays/ki  0.00  lost FE     50 BE     66 /ki
+emb_statemate        ok  cycles   542892  IPC  4.15  score/MHz 11.83  br-mpki   0.38  L1D-mpki   0.00  mo-replays/ki  0.00  lost FE    351 BE    392 /ki
+emb_tarfind          ok  cycles   268974  IPC  4.46  score/MHz 14.89  br-mpki   1.54  L1D-mpki   0.00  mo-replays/ki  0.00  lost FE    207 BE    537 /ki
+emb_ud               ok  cycles   436410  IPC  6.35  score/MHz  9.01  br-mpki   0.08  L1D-mpki   0.00  mo-replays/ki  0.00  lost FE     62 BE    135 /ki
+emb_wikisort         ok  cycles   351234  IPC  3.83  score/MHz 10.31  br-mpki   6.29  L1D-mpki   0.03  mo-replays/ki  0.00  lost FE    311 BE    227 /ki
+emb_xgboost          ok  cycles  2016307  IPC  1.65  score/MHz  1.75  br-mpki  28.75  L1D-mpki   0.02  mo-replays/ki  0.00  lost FE   1078 BE    195 /ki
+geomean score/MHz 7.62   geomean IPC 4.82

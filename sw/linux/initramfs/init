@@ -1,0 +1,18 @@
+#!/bin/sh
+mount -t proc proc /proc
+mount -t sysfs sys /sys
+echo
+echo "=== ASURA: user space is up ==="
+uname -a
+echo "--- /proc/cpuinfo"
+cat /proc/cpuinfo
+echo "--- shell arithmetic, pipes, fork/exec"
+i=0; s=0; while [ $i -lt 200 ]; do s=$((s + i * i)); i=$((i + 1)); done; echo "sum of squares 0..199 = $s"
+seq 1 100 | awk '{ t += $1 } END { print "awk says 1+..+100 =", t }'
+echo -n "asura" | sha256sum
+ls /
+echo "--- uptime / interrupts"
+cat /proc/uptime
+cat /proc/interrupts
+echo "=== powering off ==="
+poweroff -f

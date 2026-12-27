@@ -1,0 +1,46 @@
+dir /bin 755 0 0
+dir /dev 755 0 0
+dir /proc 755 0 0
+dir /sys 755 0 0
+dir /tmp 1777 0 0
+nod /dev/console 600 0 0 c 5 1
+nod /dev/null 666 0 0 c 1 3
+file /bin/busybox @EXT@/busybox/busybox 755 0 0
+file /init @HERE@/initramfs/init 755 0 0
+slink /bin/sh busybox 777 0 0
+slink /bin/ash busybox 777 0 0
+slink /bin/echo busybox 777 0 0
+slink /bin/cat busybox 777 0 0
+slink /bin/uname busybox 777 0 0
+slink /bin/ls busybox 777 0 0
+slink /bin/mount busybox 777 0 0
+slink /bin/poweroff busybox 777 0 0
+slink /bin/ps busybox 777 0 0
+slink /bin/free busybox 777 0 0
+slink /bin/head busybox 777 0 0
+slink /bin/tail busybox 777 0 0
+slink /bin/grep busybox 777 0 0
+slink /bin/sed busybox 777 0 0
+slink /bin/awk busybox 777 0 0
+slink /bin/wc busybox 777 0 0
+slink /bin/sort busybox 777 0 0
+slink /bin/uptime busybox 777 0 0
+slink /bin/dmesg busybox 777 0 0
+slink /bin/sleep busybox 777 0 0
+slink /bin/date busybox 777 0 0
+slink /bin/seq busybox 777 0 0
+slink /bin/true busybox 777 0 0
+slink /bin/false busybox 777 0 0
+slink /bin/test busybox 777 0 0
+slink /bin/printf busybox 777 0 0
+slink /bin/mkdir busybox 777 0 0
+slink /bin/rm busybox 777 0 0
+slink /bin/cp busybox 777 0 0
+slink /bin/df busybox 777 0 0
+slink /bin/id busybox 777 0 0
+slink /bin/sha256sum busybox 777 0 0
+slink /bin/md5sum busybox 777 0 0
+slink /bin/factor busybox 777 0 0
+slink /bin/expr busybox 777 0 0
+slink /bin/tr busybox 777 0 0
+slink /bin/cut busybox 777 0 0

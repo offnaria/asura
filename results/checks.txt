@@ -1,0 +1,22 @@
+All checks below were run on the final RTL (2026-12-23), unless a line says otherwise.
+
+official riscv-tests (machine and virtual-memory versions)      338 of 338 pass
+random programs, normal configuration, 8 flag sets x 250      2,000 of 2,000 pass
+random programs, tiny queues ("stress"), 8 flag sets x 100      800 of 800 pass
+random power-on state (all flip-flops and memories), 8 x 5       40 of 40 pass
+floating-point units against Berkeley TestFloat level 1   63,533,424 vectors, 0 wrong
+Linux 6.12.10 + OpenSBI 1.6 + BusyBox, boot to power-off  39,939,095 instructions, all equal to the reference model
+reference model against Spike, random programs                   600 programs, 5.52 million instructions and traps, 1 difference:
+                                                                 Spike gives up LR reservations every 5,000 instructions (the specification allows it)
+page's assembler (web/asm.js) against GNU as + ld                16,770 lines with random operands (default seed) and all demo programs: byte for byte equal
+                                                                 (other seeds: GNU as leaves a few no-effect instructions uncompressed)
+
+"pass" for the RTL means: after every retired instruction the program counter and the value written to a register agree
+with the reference model, and so do the address, cause and value of every trap.  Memory is checked through the loads that
+read it back.  Only cycle counters, the time and the moment of an interrupt are taken over from the RTL.
+
+One finding on the way: a program that sets the timer to fire again after two ticks (200 clocks), every time, can stop making
+progress when the interrupted instruction needs several page-table walks, because an interrupt restarts that instruction.  The
+specification promises nothing here and real timers run far slower; the test generator now varies the interval.
+
+Flag sets: "", --vm, --irq, --vm --irq, --loop, --loop --vm, --loop --irq, --loop --vm --irq

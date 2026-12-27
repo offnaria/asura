@@ -1,0 +1,51 @@
+2K performance run parameters for coremark.
+CoreMark Size    : 666
+Total ticks      : 2753942
+Total time (secs): 0.002754
+Iterations/Sec   : 14524.634143
+ERROR! Must execute for at least 10 secs for a valid result!
+Iterations       : 40
+Compiler version : 14.2.0
+Compiler flags   : -O3 -funroll-all-loops -finline-limit=1000
+Memory location  : STACK
+seedcrc          : 0xe9f5
+[0]crclist       : 0xe714
+[0]crcmatrix     : 0x1fd7
+[0]crcstate      : 0x8e3a
+[0]crcfinal      : 0x65c5
+Errors detected
+cycles/iter   : 68848
+insts/iter    : 280648
+IPC           : 4.076
+CoreMark/MHz  : 14.525
+build/sw/cm14_40: exit=0 cycles=2784688 insts=11242893 IPC=4.037  (67.0 kHz)
+  branch mispredicts              10806  (0.96 /ki)
+  commit flushes                   1109  (0.10 /ki)
+  memory-order replays             1023  (0.09 /ki)
+  cycles: rename empty            90021  (8.01 /ki)
+  cycles: rename stalled         889446  (79.11 /ki)
+    .. issue queues full         610376  (54.29 /ki)
+    .. ROB full                    3320  (0.30 /ki)
+    .. other resource            275750  (24.53 /ki)
+  load pipe passes              2108391  (187.53 /ki)
+    L1D misses                       33  (0.00 /ki)
+    failed passes                 11604  (1.03 /ki)
+    store forwards               208507  (18.55 /ki)
+    blocked by store               9677  (0.86 /ki)
+  F3 redirects                     2237  (0.20 /ki)
+  F2 overrides                    57114  (5.08 /ki)
+  uops renamed                 12192313  (1084.45 /ki)
+  slots lost: front end         1986019  (176.65 /ki)
+  slots lost: back end          6914854  (615.04 /ki)
+    stall: serialising               45  (0.00 /ki)
+    stall: int registers            639  (0.06 /ki)
+    stall: fp registers               0  (0.00 /ki)
+    stall: load queue               465  (0.04 /ki)
+    stall: store queue             1661  (0.15 /ki)
+    stall: checkpoints           265528  (23.62 /ki)
+    stall: ROB                     1321  (0.12 /ki)
+    stall: other                   9411  (0.84 /ki)
+  loads renamed to a store       108038  (9.61 /ki)
+    .. wrong guesses                105  (0.01 /ki)
+  control transfers             2139783  (0.51% mispredicted)
+  DRAM lines                        412 reads, 0 writes

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>ASURA RISC-Vコア</title>
+<meta name="claude:search" content="ゼロから設計した64ビットRISC-Vプロセッサコア「ASURA」の紹介ページ。回路の設計データ（SystemVerilog）をWebAssemblyに変換したものがブラウザの中で1クロックずつ動き、命令の流れを帯の図で見られる。CoreMarkなどのプログラムを選んで実行し、性能の比較、内部の構造、検証の結果、限界を読む。朱色の地に阿修羅の図。CPUシミュレータ、パイプライン可視化、out-of-order processor demo。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=JetBrains+Mono:wght@400;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--red:light-dark(#c62d18,#84200f);--bg:light-dark(#fff,#140907);--ink:light-dark(#21130f,#f6ebe8);--mute:light-dark(#6e5a55,#b9a59f);--line:light-dark(#e3d9d6,#3d2923);--panel:light-dark(#fff,#1e100d);--go:light-dark(#d8321a,#ff7256);--bar:light-dark(#cdc1bd,#65504a);--front:light-dark(#a19289,#8c766f);--deep:light-dark(#230f0b,#2a130e);--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;--disp:"Dela Gothic One","Hiragino Kaku Gothic StdN","Yu Gothic",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}pre,dd,.v,.n,svg text,#tip b{font-variant-ligatures:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;overflow-x:clip;line-break:strict}
+.band{padding:clamp(36px,5vw,72px) max(4vw,16px)}.wrap{max-width:1240px;margin-inline:auto}
+h1,h2,h3,p,figure,ol,ul,pre,table{margin:0}
+h1,h2,.big{font-family:var(--disp);font-weight:400;line-height:1.3}h2{font-size:clamp(23px,3vw,34px);text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}h3{font-size:18px;font-weight:700}
+p{max-width:44em}p+p{margin-top:.7em}a{color:inherit;text-underline-offset:3px}small{font-size:13px;line-height:1.55;color:var(--mute)}
+.scroll,pre{overflow-x:auto}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--red);color:#fff;padding-top:clamp(18px,2vw,28px)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) clamp(116px,28vw,340px);column-gap:3vw;align-items:end}
+.top h1{font-size:clamp(46px,8vw,100px);line-height:1;letter-spacing:.01em}
+.top p{padding-block:12px 22px;font-weight:500}
+.top svg{grid-area:1/2/3/3;width:100%;height:auto;display:block;align-self:end}
+@media(max-width:640px){.top p{grid-column:1/-1}.top svg{grid-area:1/2}}
+.fig{fill:light-dark(#3a0f07,#1b0704)}.arm{fill:none;stroke:light-dark(#3a0f07,#1b0704);stroke-width:14;stroke-linecap:round;stroke-linejoin:round}.lit{fill:light-dark(#ffe3d8,#f3c7b8)}.cut{fill:none;stroke:light-dark(#d9492f,#9c2c17);stroke-width:2.6;stroke-linecap:round}.halo{fill:light-dark(#d9492f,#9c2c17)}.edge{fill:none;stroke:light-dark(#d9492f,#9c2c17);stroke-width:19;stroke-linecap:round;stroke-linejoin:round}.palm{stroke:light-dark(#d9492f,#9c2c17);stroke-width:2.6}
+.machine{background:var(--panel);color:var(--ink);padding:clamp(16px,2.2vw,28px) clamp(16px,2.4vw,32px)}
+.machine>p{margin-top:6px;max-width:none}
+.act{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}.progs{display:contents}
+.progs label{position:relative;display:flex;align-items:center;min-height:46px;padding:4px 11px;border:1.5px solid var(--ink);font-weight:700;cursor:pointer}
+.progs input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.progs label:has(:checked){background:var(--ink);color:var(--panel)}.progs label:has(:focus-visible){outline:3px solid var(--go);outline-offset:2px}
+.act button{min-height:46px;min-width:116px;padding:0 18px;margin-right:6px;border:0;background:light-dark(var(--red),#c23a22);color:#fff;font-family:inherit;font-size:17px;font-weight:700;line-height:1;cursor:pointer}.act button:disabled{background:var(--bar);color:var(--panel);cursor:default}
+.file{position:relative;display:flex;align-items:center;min-height:44px;margin-inline:4px;font-weight:500;text-decoration:underline;text-underline-offset:4px;cursor:pointer}.file input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}.file:has(:focus-visible){outline:3px solid var(--go)}
+#state{font-weight:700;margin-right:.8em}
+.link{min-height:32px;padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:500;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.edit{display:grid;gap:12px 32px;margin-top:12px}.edit[hidden]{display:none}@media(min-width:960px){.edit{grid-template-columns:minmax(0,1.85fr) minmax(0,1fr)}}
+.edit label{font-size:15px;font-weight:700}.edit textarea{display:block;width:100%;height:340px;margin-top:4px;padding:12px 14px;border:1.5px solid var(--ink);border-radius:0;background:var(--panel);color:var(--ink);font:16px/1.5 var(--mono);font-variant-ligatures:none!important;resize:vertical;tab-size:8}
+@media(min-width:960px){.edit textarea{font-size:14px!important}}
+.edit ul{list-style:none;padding:0;font-size:15px}.edit li{display:flex;gap:.6em;padding-top:6px}.edit li::before{content:"";flex:none;width:9px;height:9px;margin-top:9px;background:var(--go)}
+.help p{font-size:15px;line-height:1.7}.help{align-self:start}@media(min-width:960px){.help{margin-top:26px}}.tools{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:center}
+.lab{display:grid;gap:20px 32px;margin-top:16px;grid-template:"flow" "time" "stat" "con"/minmax(0,1fr)}
+@media(min-width:960px){.lab{grid-template:"flow stat" auto "flow con" 1fr "time con" auto/minmax(0,1.85fr) minmax(0,1fr)}}
+.flow{grid-area:flow}.time{grid-area:time}.stat{grid-area:stat}.con{grid-area:con;display:flex;flex-direction:column}
+.flow figcaption,.time figcaption{font-size:15px;line-height:1.6}
+.key{display:flex;flex-wrap:wrap;gap:2px 16px;margin:6px 0 4px;font-size:13px}.key span{display:flex;align-items:center;gap:6px}.key svg{width:26px;height:12px;flex:none}.key i{font-style:normal;color:var(--mute)}
+#flow,#time{display:block;width:100%;touch-action:pan-y}
+#flow text,#time text{font:13px var(--mono);fill:var(--ink)}#flow .ax,#time .ax{fill:var(--mute)}
+.g{stroke:var(--line);stroke-width:1}.f{fill:var(--front)}.w{stroke:var(--front);stroke-width:1.2}.e{fill:var(--go)}.c{fill:var(--ink)}.hov{fill:var(--line);opacity:0}.hov.on{opacity:.75}
+#time .ar{fill:var(--bar)}#time .now{fill:var(--go)}
+#pick{width:100%;height:32px;margin:0;accent-color:var(--go)}
+.stat .big{font-size:clamp(48px,6vw,72px);line-height:1.05;color:var(--go)}
+.stat dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 14px;margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line)}.stat dt{font-size:13px;line-height:1.4;color:var(--mute);grid-row:1;align-self:end}.stat dd{margin:0;font:600 17px/1.4 var(--mono);grid-row:2}
+.stat>p:last-child{margin-top:10px;font-size:15px;line-height:1.6}
+.con h3{font-size:15px;margin-bottom:6px}.con small{margin-top:6px}.con pre{flex:1;min-height:210px;max-height:470px;overflow:auto;padding:12px 14px;background:var(--deep);color:#fbe9e3;font:13px/1.45 var(--mono)}
+#tip{position:fixed;z-index:9;pointer-events:none;max-width:min(320px,90vw);padding:8px 12px;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.55;display:none}#tip b{font-family:var(--mono)}
+</style>
+<header class="band hero">
+  <div class="wrap top">
+    <h1>ASURA</h1>
+    <p>ゼロから設計した64ビットのRISC-Vプロセッサコアです。「最強」を、1本のプログラムを1クロックあたりどれだけ速く進められるか、と考えて作りました。名前は、三つの顔と六本の腕をもつ阿修羅から。データの読み出しを3本、整数の計算を6本、同時に動かします。</p>
+    <svg viewBox="0 0 420 292" role="img" aria-label="三つの顔と六本の腕をもつ阿修羅の影絵">
+      <circle class="halo" cx="210" cy="164" r="128"/>
+      <path class="arm" d="M182 194 116 150 96 66M238 194 304 150 324 66M178 206 92 204 54 128M242 206 328 204 366 128"/>
+      <path class="fig" d="M171 186Q210 172 249 186 256 224 240 252L246 292H174L180 252Q164 224 171 186ZM199 150h22v34h-22z"/>
+      <circle class="fig" cx="95" cy="58" r="10"/><circle class="fig" cx="325" cy="58" r="10"/><circle class="fig" cx="51" cy="121" r="10"/><circle class="fig" cx="369" cy="121" r="10"/>
+      <path class="edge" d="M177 208 146 256 200 238M243 208 274 256 220 238"/><path class="arm" d="M177 208 146 256 200 238M243 208 274 256 220 238"/>
+      <path class="fig palm" d="M198 246V218q1-14 12-27 11 13 12 27v28z"/><path class="cut" d="M210 197v49"/>
+      <ellipse class="fig" cx="176" cy="132" rx="24" ry="31"/><ellipse class="fig" cx="244" cy="132" rx="24" ry="31"/>
+      <path class="fig" d="M192 98q-2-38 18-42 20 4 18 42z"/><ellipse class="fig" cx="210" cy="129" rx="30" ry="39"/>
+      <path class="cut" d="M190 100q-13 28 1 56M230 100q13 28-1 56M184 98q26-13 52 0M194 127q6-5 12-1M214 126q6-4 12 1M210 128v13l-4 3M203 152q7 3 14 0M166 130q5-4 10-1M244 129q5-3 10 1"/>
+      <circle class="lit" cx="95" cy="31" r="17"/><path class="lit" d="M333 14a18 18 0 1 0 8 29 15 15 0 1 1-8-29z"/>
+    </svg>
+  </div>
+  <section class="wrap machine" aria-labelledby="mt">
+    <h2 id="mt">設計した<wbr>回路を、<wbr>この<wbr>ページで<wbr>動かす</h2>
+    <p>回路の設計データ（SystemVerilog）をWebAssemblyに変換し、1クロックずつ計算しています。進む速さは毎秒5万クロック前後です。</p>
+    <div class="act"><button id="run" disabled>実行する</button><div class="progs" role="radiogroup" aria-label="動かすプログラム" id="progs"></div></div>
+    <p><span id="state" role="status">回路を読み込んでいます。</span><span id="what"></span> <button class="link" id="peek" type="button">アセンブリを開く</button></p>
+    <div class="edit" id="edit" hidden>
+      <div><label for="code">アセンブリ（書き換えられます）</label><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"></textarea><ul id="err" role="alert"></ul></div>
+      <div class="help"><p>「実行する」を押すと、ここで機械語に直して動かします。mainというラベルから始まり、printf、puts、memcpyなどを呼べます。</p><p>使えるのはRV64GCの命令と、ビット操作（Zba、Zbb、Zbc、Zbs）、条件付きの選択（Zicond）です。</p><p class="tools"><button class="link" id="undo" type="button">元に戻す</button><label class="file">ELFファイルを開く<input type="file" id="file"></label></p></div>
+    </div>
+    <div class="lab">
+      <figure class="flow">
+        <figcaption>縦が命令（プログラムの順）、横がクロックです。朱色の帯が同じ列に重なるほど、多くの命令を同時に実行しています。</figcaption>
+        <div class="key" aria-hidden="true">
+          <span><svg viewBox="0 0 26 12"><rect class="f" y="3.5" width="26" height="5"/></svg>取り込みと解読<i id="cutl"></i></span><span><svg viewBox="0 0 26 12"><path class="w" d="M0 6h26"/></svg>順番待ち</span><span><svg viewBox="0 0 26 12"><rect class="e" y="1.5" width="26" height="9" rx="2"/></svg>実行</span><span><svg viewBox="0 0 26 12"><circle class="c" cx="13" cy="6" r="3"/></svg>確定</span><span><svg viewBox="0 0 26 12"><path class="c" d="M13 1l5 5-5 5-5-5z"/></svg>演算器なしで完了</span>
+        </div>
+        <svg id="flow" height="570" role="img" aria-label="命令ごとの取り込み、待ち、実行、確定の時刻を示す帯の図"></svg>
+      </figure>
+      <figure class="time">
+        <figcaption>1クロックあたりの命令数の推移。つまみを動かすと、その時点の流れが上に出ます。<span id="cap"></span></figcaption>
+        <svg id="time" height="104" role="img" aria-label="1クロックあたりの命令数の推移"></svg>
+        <input type="range" id="pick" min="0" max="0" value="0" aria-label="表示する時点" disabled>
+      </figure>
+      <div class="stat">
+        <h3>1クロックあたりの命令数（平均）</h3>
+        <div class="big" id="ipc">3.30</div>
+        <dl><dt>クロック</dt><dd id="cyc">260,242</dd><dt>実行した命令</dt><dd id="ins">859,066</dd><dt>分岐予測の外れ</dt><dd id="mis">–</dd></dl>
+        <p id="chk">結果は1命令ごとに、別に書いた参照モデルと突き合わせています。</p>
+      </div>
+      <div class="con"><h3>プログラムの出力</h3><pre id="con" tabindex="0" aria-label="プログラムの出力"></pre><small id="note"></small></div>
+    </div>
+  </section>
+</header>
+<div id="tip" role="tooltip"></div>
+
+<style>
+.two{display:grid;gap:28px clamp(28px,5vw,72px)}@media(min-width:900px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1.45fr)}}
+.two h2+p{margin-top:16px}@media(min-width:900px){.two.r{grid-template-columns:minmax(0,1fr) minmax(0,1.9fr)}}
+.bars{width:100%;border-collapse:collapse}.bars th{text-align:start;font-weight:700;line-height:1.4;padding:7px 14px 7px 0;width:38%}.bars th small{display:block;font-weight:400}
+.bars td{padding:7px 0;vertical-align:middle}.bars .b{position:relative}.bars i{display:block;height:18px;background:var(--bar);border-radius:0 4px 4px 0}.bars .on i{background:var(--go)}
+.bars .v{width:62px;text-align:end;font:600 16px/1.3 var(--mono);white-space:nowrap}.bars .on .v{font-size:18px}
+.bars .n{width:92px;text-align:end;font:14px/1.3 var(--mono);color:var(--mute)}
+.bars thead th,.bars thead td{font-family:inherit!important;font-size:13px!important;font-weight:400;color:var(--mute);padding-bottom:4px;vertical-align:bottom;line-height:1.4}.bars .m{display:none;margin-top:3px;font:13px/1.3 var(--mono);letter-spacing:-.04em}
+.one th{width:35%;padding-block:4px;font-size:15px}.one td{padding-block:4px}.one th small{display:inline;margin-left:8px;white-space:nowrap}.wide th{width:54%}.wide td{padding-block:9px}.one .on .v{font-size:16px}
+.ref .b::after{content:"";position:absolute;inset-block:0;left:50%;border-left:1.5px dashed var(--ink)}.ref thead .b{text-align:center}.ref thead .b::after{display:none}
+.ref tfoot th,.ref tfoot td{border-top:2px solid var(--ink)}
+@media(max-width:1100px){.one th small{display:block;margin:0}}
+@media(max-width:600px){.bars .n{display:none}.bars .m{display:block;white-space:nowrap}.bars thead .m{font-family:inherit}.one th{width:36%}.ref .b::after{height:26px;top:3px}.bars th{width:42%;padding-right:10px;font-size:15px}.bars .v{width:50px}.one th small{display:block}
+.wide tr{display:grid;grid-template-columns:minmax(0,1fr) 52px;padding-block:7px}.wide th{grid-column:1/-1;width:auto;padding:0}.wide td{padding-block:3px}}
+.ln{border-top:1px solid var(--line)}
+</style>
+<section class="band"><div class="wrap two">
+  <div>
+    <h2>CoreMarkは<wbr>1MHzあたり<wbr>14.5点</h2>
+    <p>公表値が見つかったRISC-Vコアの中では最も高い値です。この設計に使ったクラウドの実機（Intel Xeon）で同じ設定を測ると9.5点でした。</p>
+    <p>クロックを何GHzまで上げられるかは、この数字に入っていません。各社の値はコンパイラや設定もそろっていないので、目安として見てください。</p>
+    <p>いま最上位とされる<a href="https://www.cnx-software.com/2026/03/25/alibaba-xuantie-c950-a-powerful-rva2364-bit-risc-v-core-for-edge-ai-computing/">XuanTie C950</a>、<a href="https://news.qq.com/rain/a/20260701A026HZ00">Tenstorrent Ascalon</a>、<a href="https://tech.ifeng.com/c/8yqUGN3VsT2">長風1号</a>は、別のベンチマークSPECint2006の値だけを公表しています。ASURAではSPECを測っていないため、この三つより速いかどうかは分かりません。</p>
+  </div>
+  <table class="bars" id="cm"><thead><tr><th scope="col">コア（発表年）</th><td></td><td class="v">点/MHz</td></tr></thead><tbody></tbody></table>
+</div></section>
+
+<section class="band ln"><div class="wrap two r">
+  <div>
+    <h2>同じ<wbr>プログラムが、<wbr>Xeonの<wbr>約8割の<wbr>クロック数で<wbr>終わる</h2>
+    <p>19本のうち16本で、ASURAのほうが少ないクロック数で終わりました。幾何平均では、XeonはASURAの1.27倍のクロックを使っています。棒はその倍率で、破線が「同じクロック数」の位置です。</p>
+    <p>比べているのは時間ではなくクロック数です。Xeonは3.84GHzで動いている製品で、ASURAはまだ設計データの段階なので、実際の速さで勝ったわけではありません。</p>
+    <p><small>プログラムはEmbench-IoT（2.0の開発版）の19本です。どちらもGCC 14の-O2で、Xeonは3通りのコンパイル設定を試し、プログラムごとに最も速い結果を採りました。型番は仮想環境のため見えませんが、使える命令とキャッシュの構成からGranite Rapids世代と推定しています。</small></p>
+  </div>
+  <table class="bars ref one" id="emb"><thead><tr><th scope="col">プログラム</th><td class="b">Xeon ÷ ASURA<span class="m">下の数字はASURA / Xeonの<br>クロック数</span></td><td class="v">倍</td><td class="n">ASURAの<br>クロック数</td><td class="n">Xeonの<br>クロック数</td></tr></thead><tbody></tbody><tfoot><tr class="on"><th scope="row">幾何平均</th><td class="b"><i style="width:63.5%"></i></td><td class="v">1.27</td><td class="n"></td><td class="n"></td></tr></tfoot></table>
+</div></section>
+
+<section class="band ln"><div class="wrap two">
+  <div>
+    <h2>どの<wbr>工夫が<wbr>どれだけ<wbr>効いたか</h2>
+    <p>最初に動いた版から一つずつ手を入れ、そのたびにCoreMarkを測り直しました。数字は、その変更まで含めた1MHzあたりの点数です。</p>
+    <p>いちばん効いたのは、前の結果をすぐ使う計算の待ち時間を縮めたことでした。CoreMarkには、短い計算が一列につながった部分が多いためです。</p>
+  </div>
+  <table class="bars wide" id="st"><tbody></tbody></table>
+</div></section>
+
+<style>
+.arch{background:var(--deep);color:#fbeee9;--mute:#cdb3ab;--line:#54302740;--go:#ff7256}
+.arch h2+p{margin-top:14px}
+.pipe{list-style:none;padding:0;margin-top:34px}
+.pipe li{display:grid;gap:8px clamp(24px,4vw,56px);padding-block:20px}@media(min-width:900px){.pipe li{grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);align-items:center}}
+.pipe p{font-size:15px;line-height:1.7;margin-top:4px;color:#ecd6cf}
+.rate{display:flex!important;align-items:center;gap:12px!important;padding-block:0!important;font-size:14px;color:var(--mute)}.rate::before{content:"";width:12px;height:22px;background:var(--go);clip-path:polygon(35% 0,65% 0,65% 55%,100% 55%,50% 100%,0 55%,35% 55%)}
+.q{display:grid;grid-template-columns:11.5em minmax(0,1fr);align-items:center;gap:0 12px;font-size:14px;line-height:1.5;min-height:28px}.q u{display:block;height:14px;text-decoration:none;background:repeating-linear-gradient(90deg,#e9b9aa 0 calc(100%/var(--n) - 2px),#0000 0 calc(100%/var(--n)))}
+.q.sq{min-height:34px}.q b{display:flex;gap:6px;flex-wrap:wrap}.q b s{width:26px;height:26px;background:var(--go)}
+@media(max-width:480px){.q{grid-template-columns:10em minmax(0,1fr);font-size:13px}.q b s{width:20px;height:20px}}
+</style>
+<section class="band arch"><div class="wrap">
+  <h2>中の仕組み</h2>
+  <p>命令は上から下へ流れます。淡い目盛りは1個が命令やレジスタ8個ぶん、朱色の四角は1個が演算器1台です。</p>
+  <ol class="pipe" id="pipe"></ol>
+</div></section>
+
+<style>
+.facts{display:grid;margin-top:26px}.facts>div{display:grid;grid-template-columns:minmax(0,1fr);gap:0 28px;padding-block:14px;border-top:1px solid var(--line)}@media(min-width:620px){.facts>div{grid-template-columns:minmax(0,12.5em) minmax(0,1fr);align-items:baseline}}
+.facts .big{font-size:clamp(22px,2.4vw,28px);white-space:nowrap}
+.log{align-self:start}.log pre{padding:16px 18px;background:var(--deep);color:#fbe9e3;font:13px/1.6 var(--mono)}.log figcaption{margin-top:8px;font-size:14px;line-height:1.6;color:var(--mute)}
+.half{display:grid;gap:30px clamp(28px,5vw,64px)}@media(min-width:1000px){.half{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
+</style>
+<section class="band"><div class="wrap half">
+  <div>
+    <h2>正しく<wbr>動くことを、<wbr>1命令ずつ<wbr>確かめた</h2>
+    <p style="margin-top:14px">別に書いた参照モデルを横で走らせ、命令が一つ終わるたびに、番地と書き込んだレジスタの値を比べています。メモリは、あとで読み出した値を比べることで確かめています。上の実演でも同じ照合が動いています。</p>
+    <div class="facts">
+      <div><span class="big">338本</span><span>RISC-Vの公式テスト（riscv-tests）で、338本すべてに合格</span></div>
+      <div><span class="big">2,800本</span><span>ランダムに作ったプログラムで、食い違いなし。うち800本は、待ち行列を極端に小さくして、めったに起きない渋滞をわざと起こした構成</span></div>
+      <div><span class="big">6,353万件</span><span>浮動小数点の計算をBerkeley TestFloatと比べ、誤りなし</span></div>
+      <div><span class="big">3,994万命令</span><span>Linux 6.12の起動からシェルの処理、電源断まで。すべて参照モデルと一致</span></div>
+      <div><span class="big">552万命令</span><span>参照モデルのほうも、標準のシミュレータSpikeと600本のプログラムで比べた。違いは仕様が許す1か所だけ</span></div>
+    </div>
+  </div>
+  <figure class="log"><pre>OpenSBI v1.6
+…
+[    0.000000] Linux version 6.12.10-asura
+[    0.000000] Machine model: ASURA RV64GCB
+[    0.000017] riscv-timer: Timer interrupt in
+               S-mode is available via sstc
+[    0.005563] Run /init as init process
+
+=== ASURA: user space is up ===
+Linux asura 6.12.10-asura riscv64
+hart  : 0
+isa   : rv64imafdc_zicntr_zicond_zicsr_
+        zifencei_zca_zcb_zcd_zba_zbb_
+        zbc_zbs_sstc
+mmu   : sv39
+--- shell arithmetic, pipes, fork/exec
+sum of squares 0..199 = 2646700
+awk says 1+..+100 = 5050
+=== powering off ===
+[    0.021110] reboot: Power down</pre><figcaption>この回路の上でLinuxが起動したときの画面（抜粋、行の折り返しは調整）。起動から電源断まで1,558万クロックです。</figcaption></figure>
+</div></section>
+
+<style>
+.lim{list-style:none;padding:0;display:grid;gap:0 clamp(28px,5vw,64px);margin-top:22px}@media(min-width:820px){.lim{grid-template-columns:1fr 1fr}}
+.lim li{padding-block:14px;border-top:1px solid var(--line)}.lim b{display:block}
+</style>
+<section class="band ln"><div class="wrap">
+  <h2>まだできていないこと</h2>
+  <ul class="lim">
+    <li><b>クロックを何GHzまで上げられるかは分からない</b>7nm世代の公開部品ライブラリ（ASAP7）で主な回路8つの遅れを見積もると、最も遅い浮動小数点の積和が2.45ナノ秒でした。配線を入れない値なので、今の書き方のままでは速くても400MHzほどです。リネームとロード・ストアは回路が大きすぎて見積もれていません。3GHz前後で動く製品に実際の速さで並ぶには段を分け直す必要があり、そのぶん1クロックあたりの性能は下がります。</li>
+    <li><b>シミュレーションの中でしか動いていない</b>FPGAにもチップにも載せていません。面積と消費電力も測っていません。</li>
+    <li><b>ベクトル命令と仮想化の命令がない</b>そのため、サーバーやスマートフォン向けの標準構成RVA23には対応していません。</li>
+    <li><b>コアは1個だけ</b>複数コアでデータをそろえる仕組み、デバッグ用の回路、外部割り込みをまとめる回路はありません。</li>
+    <li><b>メモリは簡単な模型</b>どの読み出しも160クロックで返ることにしています。本物のDRAMでは、データの多いプログラムの結果が変わります。</li>
+    <li><b>CoreMarkは短い実行での値</b>正式な登録には10秒以上の実行が必要ですが、シミュレーションでは40周（278万クロック）を測りました。</li>
+  </ul>
+</div></section>
+
+<style>
+.foot{background:var(--red);color:#fff}.foot pre{margin-top:18px;padding:16px 18px;background:light-dark(#3a0f07,#1b0704);color:#ffece5;font:14px/1.8 var(--mono)}.foot h2+p{margin-top:14px}.foot .row{display:flex;gap:14px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.foot button{min-height:44px;padding:0 20px;border:1.5px solid #fff;background:none;color:#fff;font-family:inherit;font-size:15px;font-weight:700;line-height:1;cursor:pointer}.foot :focus-visible{outline-color:#fff}.foot small{color:#ffe3d8}
+</style>
+<footer class="band foot"><div class="wrap">
+  <h2>手元で動かす</h2>
+  <p>設計データ、シミュレータ、テスト、ベンチマークの一式はasura.zipに入っています。VerilatorとGCC、RISC-V用のGCCがあれば動きます。</p>
+  <pre id="cmd">unzip asura.zip &amp;&amp; cd asura
+# シミュレータと実演用プログラムを作る
+make sim demo
+# 1本動かす
+make run P=build/demo/coremark.elf
+# ランダムなプログラムで照合する
+make random</pre>
+  <div class="row"><button id="copy">コピー</button><small id="cpd" role="status"></small></div>
+  <p style="margin-top:22px"><small>回路の記述は5,124行のSystemVerilogです。浮動小数点の参照計算にはBerkeley SoftFloat（BSDライセンス）を使っています。</small></p>
+</div></footer>
+
+<script src="asm.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

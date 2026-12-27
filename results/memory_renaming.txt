@@ -1,0 +1,24 @@
+Memory renaming (loads take the register of the store they are predicted to read) switched off and on: cycles of the timed region
+
+program                 off         on  off/on
+aha-mont64           501304     501304   1.000
+crc32               1900740    1055509   1.801
+depthconv            421483     421483   1.000
+edn                  467621     466937   1.001
+huffbench            480411     479586   1.002
+matmult-int          380918     380918   1.000
+md5sum               592475     592477   1.000
+nettle-aes           615957     601100   1.025
+nettle-sha256        513530     512227   1.003
+nsichneu             409515     409515   1.000
+picojpeg             556102     552198   1.007
+qrduino              758746     759211   0.999
+sglib-combined       661359     626130   1.056
+slre                 364234     361482   1.008
+statemate            542892     542892   1.000
+tarfind              415003     268974   1.543
+ud                   484986     436410   1.111
+wikisort             368655     351234   1.050
+xgboost             2007567    2016307   0.996
+geometric mean                                 1.069
+CoreMark/MHz: off 14.60, on 14.53
